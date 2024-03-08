@@ -6,10 +6,12 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.example.bhartiye_jangannah.activities.homeActivities.CasteWiseDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.DeleteEntryActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.IntroductionActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.NewEntryActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.PopulationDetailsActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.ReligionWiseDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.SexRatioActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.UpdateDetailsActivity
 import com.example.bhartiye_jangannah.databinding.FragmentHomeBinding
@@ -73,14 +75,15 @@ class HomeFragment : Fragment() {
             var intent= Intent(requireActivity(), SexRatioActivity::class.java)
             startActivity(intent)
         }
-//        fragmentHomeBinding.linearLayoutReligionWiseDetails.setOnClickListener {
-//            var intent= Intent(requireActivity(), ReligionWiseDetailsActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutCasteWiseDetails.setOnClickListener {
-//            var intent= Intent(requireActivity(), CasteWiseDetailsActivity::class.java)
-//            startActivity(intent)
-//        }
+        fragmentHomeBinding.linearLayoutReligionWiseDetails.setOnClickListener {
+            var intent= Intent(requireActivity(), ReligionWiseDetailsActivity::class.java)
+            startActivity(intent)
+        }
+
+        fragmentHomeBinding.linearLayoutCasteWiseDetails.setOnClickListener {
+            var intent= Intent(requireActivity(), CasteWiseDetailsActivity::class.java)
+            startActivity(intent)
+        }
 //        fragmentHomeBinding.linearLayoutMaritalStatus.setOnClickListener {
 //            var intent= Intent(requireActivity(), MaritalStatusActivity::class.java)
 //            startActivity(intent)

@@ -9,12 +9,19 @@ import android.view.KeyEvent
 import android.widget.EditText
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.databinding.ActivityUpdateDetailsBinding
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class UpdateDetailsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityUpdateDetailsBinding
     private var aadharCardList= arrayListOf<EditText>()
+    private lateinit var dbRef: DatabaseReference
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
         binding = ActivityUpdateDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         //adding all aadhar digits to array list
