@@ -9,9 +9,11 @@ import android.widget.ArrayAdapter
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.databinding.ActivitySexRatioBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry
+import com.github.mikephil.charting.animation.Easing
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -96,9 +98,12 @@ class SexRatioActivity : AppCompatActivity() {
                 binding.populationOthers.text=others.toString()
 
                 val pieDataSet = PieDataSet(dataValues1(), "")
-                binding.pieChart.setEntryLabelTextSize(20f)
+                binding.pieChart.setEntryLabelTextSize(16f)
                 binding.pieChart.setHoleColor(Color.TRANSPARENT)
-                pieDataSet.valueTextSize = 16f
+                pieDataSet.valueFormatter= PercentFormatter()
+                binding.pieChart.setUsePercentValues(true)
+                binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
+                pieDataSet.valueTextSize = 10f
                 pieDataSet.valueTextColor = Color.BLACK
                 binding.pieChart.centerText="Sex Ratio"
                 pieDataSet.colors = colorClassArray
@@ -137,9 +142,12 @@ class SexRatioActivity : AppCompatActivity() {
                 binding.populationOthers.text=others.toString()
 
                 val pieDataSet = PieDataSet(dataValues1(), "")
-                binding.pieChart.setEntryLabelTextSize(20f)
+                binding.pieChart.setEntryLabelTextSize(16f)
                 binding.pieChart.setHoleColor(Color.TRANSPARENT)
-                pieDataSet.valueTextSize = 16f
+                pieDataSet.valueFormatter=PercentFormatter()
+                binding.pieChart.setUsePercentValues(true)
+                binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
+                pieDataSet.valueTextSize = 10f
                 pieDataSet.valueTextColor = Color.BLACK
                 binding.pieChart.centerText="Sex Ratio"
                 pieDataSet.colors = colorClassArray
@@ -177,11 +185,14 @@ class SexRatioActivity : AppCompatActivity() {
         entries.add(PieEntry(others.toFloat(), "Others"))
         entries.add(PieEntry(males.toFloat(), "Male"))
         entries.add(PieEntry(females.toFloat(), "Female"))
-        binding.pieChart.setEntryLabelTextSize(20f)
+        binding.pieChart.setEntryLabelTextSize(16f)
         binding.pieChart.setHoleColor(Color.TRANSPARENT)
         val dataSet = PieDataSet(entries, "Population")
+        dataSet.valueFormatter=PercentFormatter()
+        binding.pieChart.setUsePercentValues(true)
+        binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
         dataSet.colors= listOf(Color.BLUE, Color.LTGRAY, Color.RED)
-        dataSet.valueTextSize = 16f
+        dataSet.valueTextSize = 10f
         dataSet.valueTextColor = Color.BLACK
         binding.pieChart.centerText="Sex Ratio"
 

@@ -6,9 +6,15 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.example.bhartiye_jangannah.activities.homeActivities.AadharDetailsActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.AdultPopulationActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.CasteWiseDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.DeleteEntryActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.DisabilityListActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.GovtOfIndiaActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.IntroductionActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.LiteracyRateActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.MaritalStatusActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.NewEntryActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.PopulationDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.ReligionWiseDetailsActivity
@@ -84,30 +90,30 @@ class HomeFragment : Fragment() {
             var intent= Intent(requireActivity(), CasteWiseDetailsActivity::class.java)
             startActivity(intent)
         }
-//        fragmentHomeBinding.linearLayoutMaritalStatus.setOnClickListener {
-//            var intent= Intent(requireActivity(), MaritalStatusActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutDisabilityList.setOnClickListener {
-//            var intent = Intent(requireActivity(), DisabilityListActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutLiteracyRate.setOnClickListener{
-//            var intent= Intent(requireActivity(), LiteracyRateActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutFingerprint.setOnClickListener {
-//            var intent= Intent(requireActivity(), FingerprintActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutAadharDetails.setOnClickListener {
-//            var intent = Intent(requireActivity(), AadharDetailsActivity::class.java)
-//            startActivity(intent)
-//        }
-//        fragmentHomeBinding.linearLayoutGovtOfIndia.setOnClickListener {
-//            var intent = Intent(requireActivity(),GovtOfIndiaActivity::class.java)
-//            startActivity(intent)
-//        }
+        fragmentHomeBinding.linearLayoutMaritalStatus.setOnClickListener {
+            var intent= Intent(requireActivity(), MaritalStatusActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutDisabilityList.setOnClickListener {
+            var intent = Intent(requireActivity(), DisabilityListActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutLiteracyRate.setOnClickListener{
+            var intent= Intent(requireActivity(), LiteracyRateActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutAdultPopulation.setOnClickListener {
+            var intent= Intent(requireActivity(), AdultPopulationActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutAadharDetails.setOnClickListener {
+            var intent = Intent(requireActivity(), AadharDetailsActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutGovtOfIndia.setOnClickListener {
+            var intent = Intent(requireActivity(), GovtOfIndiaActivity::class.java)
+            startActivity(intent)
+        }
     }
 
     companion object {

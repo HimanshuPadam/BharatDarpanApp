@@ -19,7 +19,6 @@ import com.google.firebase.database.ValueEventListener
 
 class PopulationDetailsActivity : AppCompatActivity() {
     private lateinit var entryRecyclerView: RecyclerView
-//    lateinit var recyclerViewAdapter: RecyclerViewAdapter
     private var arrayList= arrayListOf<CensusEntry>()
     lateinit var binding: ActivityPopulationDetailsBinding
     private lateinit var dbRef : DatabaseReference
@@ -30,12 +29,12 @@ class PopulationDetailsActivity : AppCompatActivity() {
         setContentView(binding.root)
         entryRecyclerView=binding.recyclerView
         entryRecyclerView.layoutManager= LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-        entryRecyclerView.setHasFixedSize(true)
 
         arrayList= arrayListOf<CensusEntry>()
 
         getCensusEntry()
     }
+
     private fun getCensusEntry() {
         binding.tvLoadingData.visibility= View.GONE
         binding.recyclerView.visibility= View.VISIBLE
@@ -49,9 +48,9 @@ class PopulationDetailsActivity : AppCompatActivity() {
                         val entry = entrySnap.getValue(CensusEntry::class.java)
                         arrayList.add(entry!!)
                     }
+                    println(arrayList)
                     val mAdapter = RecyclerViewAdapter(arrayList)
                     entryRecyclerView.adapter = mAdapter
-
 
                     entryRecyclerView.visibility = View.VISIBLE
                     binding.tvLoadingData.visibility= View.GONE

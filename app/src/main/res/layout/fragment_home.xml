@@ -267,7 +267,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/linearLayoutDisabilityList"
             app:layout_constraintTop_toBottomOf="@id/linearLayoutReligionWiseDetails"
-            app:layout_constraintBottom_toTopOf="@id/linearLayoutFingerprint"
+            app:layout_constraintBottom_toTopOf="@id/linearLayoutAdultPopulation"
             app:layout_constraintHorizontal_chainStyle="spread_inside">
 
             <ImageView
@@ -328,7 +328,7 @@
             android:background="@drawable/rectangular_border"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/linearLayoutGovtOfIndia"
-            app:layout_constraintTop_toBottomOf="@id/linearLayoutFingerprint"
+            app:layout_constraintTop_toBottomOf="@id/linearLayoutAdultPopulation"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintHorizontal_chainStyle="spread_inside">
 
@@ -383,7 +383,7 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/linearLayoutFingerprint"
+            android:id="@+id/linearLayoutAdultPopulation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -397,14 +397,14 @@
             <ImageView
                 android:layout_width="150dp"
                 android:layout_height="100dp"
-                android:src="@drawable/fingerprint"
+                android:src="@drawable/adult"
                 android:layout_gravity="center"
                 android:paddingTop="10sp"/>
 
             <TextView
                 android:layout_width="150dp"
                 android:layout_height="40dp"
-                android:text="Fingerprint"
+                android:text="Adult Population"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="@color/black"
@@ -419,7 +419,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/rectangular_border"
-            app:layout_constraintStart_toEndOf="@id/linearLayoutFingerprint"
+            app:layout_constraintStart_toEndOf="@id/linearLayoutAdultPopulation"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/linearLayoutDisabilityList"
             app:layout_constraintBottom_toTopOf="@id/linearLayoutGovtOfIndia"

@@ -11,12 +11,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.databinding.ActivityReligionWiseDetailsBinding
-import com.example.bhartiye_jangannah.databinding.ActivitySexRatioBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry
-import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.animation.Easing
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -35,7 +35,6 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
     var buddhist: Int = 0
     var selectedItemState: String?= null
 
-    private lateinit var pieChart: PieChart
     private val colorClassArray = listOf<Int>(
         Color.BLUE,
         Color.LTGRAY,
@@ -55,7 +54,6 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
             insets
         }
         dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
-        pieChart = findViewById(R.id.pieChart)
         getTotalPopulation()
         println("total= {$total}, hindu= {$hindu}, sikh= {$sikh}, muslim= {$muslim}, christian= {$christian}, jain= {$jain}, buddhism= {$buddhist}")
         val adapterState: ArrayAdapter<CharSequence> = ArrayAdapter.createFromResource(
@@ -87,11 +85,27 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
                 }
             }
         if(total>0 || hindu>0 || sikh>0 || christian>0|| muslim>0|| jain>0|| buddhist>0) {
+            binding.population.text= total.toString()
+            binding.populationHindu.text= hindu.toString()
+            binding.populationMuslim.text= muslim.toString()
+            binding.populationSikh.text= sikh.toString()
+            binding.populationChristian.text= christian.toString()
+            binding.populationJain.text= jain.toString()
+            binding.populationBuddhist.text= buddhist.toString()
+
             val pieDataSet = PieDataSet(dataValues1(), "")
+            binding.pieChart.setEntryLabelTextSize(16f)
+            binding.pieChart.setHoleColor(Color.TRANSPARENT)
+            pieDataSet.valueFormatter= PercentFormatter()
+            binding.pieChart.setUsePercentValues(true)
+            binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
+            pieDataSet.valueTextSize = 10f
+            pieDataSet.valueTextColor = Color.BLACK
+            binding.pieChart.centerText="Religion wise Population"
             pieDataSet.colors = colorClassArray
             val pieData = PieData(pieDataSet)
-            pieChart.data = pieData
-            pieChart.invalidate()
+            binding.pieChart.data = pieData
+            binding.pieChart.invalidate()
         }
     }
 
@@ -111,7 +125,7 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
                     val entries = userSnapshot.getValue(CensusEntry::class.java)
                     if (entries != null) {
                         // Use user data to count males and females
-                        countGender(entries.religion)
+                        countReligion(entries.religion)
                     }
                 }
                 binding.population.text= total.toString()
@@ -123,9 +137,12 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
                 binding.populationBuddhist.text= buddhist.toString()
 
                 val pieDataSet = PieDataSet(dataValues1(), "")
-                binding.pieChart.setEntryLabelTextSize(20f)
+                binding.pieChart.setEntryLabelTextSize(16f)
                 binding.pieChart.setHoleColor(Color.TRANSPARENT)
-                pieDataSet.valueTextSize = 16f
+                pieDataSet.valueFormatter=PercentFormatter()
+                binding.pieChart.setUsePercentValues(true)
+                binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
+                pieDataSet.valueTextSize = 10f
                 pieDataSet.valueTextColor = Color.BLACK
                 binding.pieChart.centerText="Religion wise Population"
                 pieDataSet.colors = colorClassArray
@@ -141,8 +158,8 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
         })
     }
 
-    fun countGender(gender: String?) {
-        when (gender) {
+    fun countReligion(religion: String?) {
+        when (religion) {
             "Hindu" -> hindu++
             "Sikh" -> sikh++
             "Muslim" -> muslim++
@@ -170,7 +187,7 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
                     if (entries != null) {
                         println("Function" +entries.religion)
                         // Use user data to count males and females
-                        countGender(entries.religion)
+                        countReligion(entries.religion)
                     }
                 }
                 binding.population.text= total.toString()
@@ -182,9 +199,12 @@ class ReligionWiseDetailsActivity : AppCompatActivity() {
                 binding.populationBuddhist.text= buddhist.toString()
 
                 val pieDataSet = PieDataSet(dataValues1(), "")
-                binding.pieChart.setEntryLabelTextSize(20f)
+                binding.pieChart.setEntryLabelTextSize(16f)
                 binding.pieChart.setHoleColor(Color.TRANSPARENT)
-                pieDataSet.valueTextSize = 16f
+                pieDataSet.valueFormatter=PercentFormatter()
+                binding.pieChart.setUsePercentValues(true)
+                binding.pieChart.animateY(1400, Easing.EaseInOutQuad)
+                pieDataSet.valueTextSize = 10f
                 pieDataSet.valueTextColor = Color.BLACK
                 binding.pieChart.centerText="Religion wise Population"
                 pieDataSet.colors = colorClassArray
