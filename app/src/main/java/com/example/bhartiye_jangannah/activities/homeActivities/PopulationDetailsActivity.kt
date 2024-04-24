@@ -51,6 +51,7 @@ class PopulationDetailsActivity : AppCompatActivity() {
                     println(arrayList)
                     val mAdapter = RecyclerViewAdapter(arrayList)
                     entryRecyclerView.adapter = mAdapter
+                    mAdapter.notifyDataSetChanged()
 
                     entryRecyclerView.visibility = View.VISIBLE
                     binding.tvLoadingData.visibility= View.GONE
@@ -58,7 +59,7 @@ class PopulationDetailsActivity : AppCompatActivity() {
             }
 
             override fun onCancelled(error: DatabaseError) {
-                TODO("Not yet implemented")
+
             }
         })
     }

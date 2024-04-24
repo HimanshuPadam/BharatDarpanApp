@@ -3,10 +3,10 @@ package com.example.bhartiye_jangannah.activities.homeActivities
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Intent
-import android.os.AsyncTask
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.renderscript.Sampler.Value
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
@@ -20,10 +20,12 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.HomePageActivity
-import com.example.bhartiye_jangannah.adapters.RecyclerViewAdapter
 import com.example.bhartiye_jangannah.databinding.ActivityUpdateDetails2Binding
 import com.example.bhartiye_jangannah.databinding.SubmitLayoutBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -31,11 +33,19 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class UpdateDetails2Activity : AppCompatActivity() {
     private lateinit var binding: ActivityUpdateDetails2Binding
     private lateinit var dbRef: DatabaseReference
+    private lateinit var auth: FirebaseAuth
 
+
+    var age: Int ?= 0
+    private var id: String?= null
+    private var lastClassStudied: String ?= null
+    private var ageAtMarriage: String ?= null
+    private var typeOfDisability: String ?= null
     private var aadharCardNo= listOf<String>()
     private var arrayList = CensusEntry()
     private var aadharNoMilGya : String ?= null
@@ -58,6 +68,7 @@ class UpdateDetails2Activity : AppCompatActivity() {
         binding = ActivityUpdateDetails2Binding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        auth= Firebase.auth
         dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
         aadharNoMilGya = intent.getStringExtra("aadharNo")
         aadharCardNo= aadharNoMilGya!!.split("")
@@ -101,9 +112,6 @@ class UpdateDetails2Activity : AppCompatActivity() {
             }
         }
 
-//        val name = arrayList.getOrNull(1)
-//        println(name)
-
         //Head of household radio group
         binding.headRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
             val selectedButtonHeadOfHousehold = findViewById<RadioButton>(checkedId)
@@ -123,7 +131,6 @@ class UpdateDetails2Activity : AppCompatActivity() {
             }
         }
 
-        relationshipWithHead = binding.etRelationshipWithHead.text.toString()
         aadharCardList.clear()
         //adding all aadhar digits to array list
         aadharCardList.add(binding.etAadharDigit1)
@@ -255,6 +262,7 @@ class UpdateDetails2Activity : AppCompatActivity() {
             selectedButtonLiteracyStatus = selectedButtonCurrentlyStudying.text.toString()
             Toast.makeText(this, "$selectedButtonLiteracyStatus", Toast.LENGTH_SHORT).show()
         }
+
         binding.literacyStatusRadioGroupIlliterate.setOnCheckedChangeListener{compoundButton, isChecked ->
             if(isChecked){
                 binding.layoutLastClassStudied.visibility= View.GONE
@@ -304,16 +312,38 @@ class UpdateDetails2Activity : AppCompatActivity() {
 
         //date of birth date picker
         binding.constraintLayoutDatePicker.setOnClickListener {
+//            val dialog = DatePickerDialog(this)
+//            dialog.setOnDateSetListener { view, year, month, dayOfMonth ->
+//                val simpleDateFormat = SimpleDateFormat("dd MMM, yyyy")
+//                val calendar = Calendar.getInstance()
+//                calendar.set(Calendar.YEAR, year)
+//                calendar.set(Calendar.MONTH, month)
+//                calendar.set(Calendar.DATE, dayOfMonth)
+//                //stringDate has the date of birth of the person
+//                stringDate = simpleDateFormat.format(calendar.time)
+//                binding.tvDatePicker.text = stringDate
+//            }
+//            dialog.show()
+            val currentDate = Calendar.getInstance()
+
             val dialog = DatePickerDialog(this)
             dialog.setOnDateSetListener { view, year, month, dayOfMonth ->
-                val simpleDateFormat = SimpleDateFormat("dd MMM, yyyy")
-                val calendar = Calendar.getInstance()
-                calendar.set(Calendar.YEAR, year)
-                calendar.set(Calendar.MONTH, month)
-                calendar.set(Calendar.DATE, dayOfMonth)
-                //stringDate has the date of birth of the person
-                stringDate = simpleDateFormat.format(calendar.time)
+                val selectedDate = Calendar.getInstance()
+                selectedDate.set(year, month, dayOfMonth)
+
+                age = currentDate.get(Calendar.YEAR) - selectedDate.get(Calendar.YEAR)
+
+                if (currentDate.get(Calendar.DAY_OF_YEAR) < selectedDate.get(Calendar.DAY_OF_YEAR)) {
+                    age = age!! - 1
+                }
+
+                // Now 'age' variable holds the calculated age
+                stringDate = SimpleDateFormat("dd MMM, yyyy", Locale.getDefault()).format(selectedDate.time)
                 binding.tvDatePicker.text = stringDate
+                binding.etAge.text= Editable.Factory.getInstance().newEditable(age.toString())
+
+                // Display or use the calculated age
+                println("Age: $age")
             }
             dialog.show()
         }
@@ -353,6 +383,7 @@ class UpdateDetails2Activity : AppCompatActivity() {
 
         //Disability radio group
         binding.disabilityRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
+
             val selectedButtonDisability = findViewById<RadioButton>(checkedId)
             selectedButtonDisabilityText = selectedButtonDisability.text.toString()
             Toast.makeText(this, "$selectedButtonDisabilityText", Toast.LENGTH_SHORT).show()
@@ -368,8 +399,6 @@ class UpdateDetails2Activity : AppCompatActivity() {
             }
         }
 
-
-
         binding.btnUpdate.setOnClickListener {
             //to get the aadhar number in single variable
             aadharCardList.forEachIndexed { index, editText ->
@@ -384,51 +413,105 @@ class UpdateDetails2Activity : AppCompatActivity() {
                 }
             }
             if (isValid()) {
-                var dialog= Dialog(this)
-                var dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
-                dialogBinding.tvSubmit.text= "Updated successfully"
-                dialog.setContentView(dialogBinding.root)
-                dialog.setCancelable(false)
-                dialogBinding.btnGotoHome.setOnClickListener {
-                    var intent = Intent(this, HomePageActivity::class.java)
-                    startActivity(intent)
-                    this.finish()
-                    dialog.dismiss()
-                }
-                dialog.show()
+                val relationshipWithHead = binding.etRelationshipWithHead.text.toString()
 
+                dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
+
+                var userId = FirebaseAuth.getInstance().currentUser?.uid
+
+                val censusEntry = CensusEntry(
+                    userId,
+                    id,
+                    binding.etName.text.toString(),
+                    selectedButtonHeadOfHouseholdText,
+                    binding.etFathersName.text.toString(),
+                    relationshipWithHead,
+                    readAadhar(),
+                    selectedButtonGenderText,
+                    selectedItemReligion,
+                    selectedItemCaste,
+                    selectedButtonLiteracyStatus,
+                    lastClassStudied,
+                    selectedItemMaritalStatus,
+                    ageAtMarriage,
+                    binding.etMotherTongue.text.toString(),
+                    binding.etOtherLanguages.text.toString(),
+                    stringDate,
+                    binding.etAge.text.toString(),
+                    binding.etOccupation.text.toString(),
+                    binding.etAddress.text.toString(),
+                    binding.etDistrict.text.toString(),
+                    selectedItemState,
+                    binding.etBirthmark.text.toString(),
+                    selectedButtonDisabilityText,
+                    typeOfDisability
+                )
+
+                dbRef.child(readAadhar()).setValue(censusEntry).addOnCompleteListener {
+                    val dialog = Dialog(this)
+                    val dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
+                    dialogBinding.tvSubmit.text = "Updated successfully"
+                    dialog.setContentView(dialogBinding.root)
+                    dialog.setCancelable(false)
+                    dialogBinding.btnGotoHome.setOnClickListener {
+                        val intent = Intent(this, HomePageActivity::class.java)
+                        startActivity(intent)
+                        this.finish()
+                        dialog.dismiss()
+                    }
+                    dialog.show()
+                }
+                    .addOnFailureListener { err ->
+                        Toast.makeText(this, "Error: ${err.message}", Toast.LENGTH_SHORT)
+                            .show()
+                    }
             }
             else{
                 Toast.makeText(this, "Fill the details first", Toast.LENGTH_SHORT).show()
             }
         }
-
-
     }
 
     private fun getDetailsToBeUpdated(){
+        var censusEntry : Map <String, Any> ?= null
         dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
-        dbRef.addValueEventListener(object: ValueEventListener {
+        dbRef.child(aadharNoMilGya!!).addListenerForSingleValueEvent(object: ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 if(snapshot.exists()){
-                    for(entrySnap in snapshot.children){
-                        val entry = entrySnap.getValue(CensusEntry::class.java)
-                        if (entry != null) {
-                            if(entry.aadharNo==aadharNoMilGya) {
-                                arrayList=entry
-                                System.out.println(arrayList)
-                            }
+                    censusEntry = snapshot.value as? Map<String, Any>
+                    println(censusEntry?.get("name"))
+                    if (censusEntry != null) {
+                        // Iterate over the children to retrieve keys and values
+                        for ((key, value) in censusEntry!!) {
+                            println("$key: $value")
                         }
-                    }
-                    if (arrayList != null) {
-                        binding.etName.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.name)
 
-                        if (arrayList.headOfFamily == "No") {
+                    } else {
+                        println("Error: Unable to parse census entry data")
+                    }
+//                    var matchedEntry : Any = snapshot.value!!
+//                    var name = (matchedEntry as? String ?: "")
+//                    println()
+//                    arrayList= snapshot.value as CensusEntry
+//                    for(entrySnap in snapshot.children){
+//                        val entry = entrySnap.getValue(CensusEntry::class.java)
+//                        if (entry != null) {
+//                            if(entry.aadharNo==aadharNoMilGya) {
+//                                arrayList=entry
+//                                System.out.println(arrayList)
+//                            }
+//                        }
+//                    }
+
+                    if (censusEntry != null) {
+                        binding.etName.text =
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("name").toString())
+
+                        if (censusEntry?.get("headOfFamily").toString() == "No") {
                             binding.headRadioGroupYes.isChecked = false
                             binding.headRadioGroupNo.isChecked = true
                             binding.etRelationshipWithHead.text = Editable.Factory.getInstance()
-                                .newEditable(arrayList.relationshipWithHead)
+                                .newEditable(censusEntry?.get("relationshipWithHead").toString())
                         } else {
                             binding.headRadioGroupNo.isChecked = false
                             binding.headRadioGroupYes.isChecked = true
@@ -459,7 +542,7 @@ class UpdateDetails2Activity : AppCompatActivity() {
                         binding.etAadharDigit12.text =
                             Editable.Factory.getInstance().newEditable(aadharCardNo[12])
 
-                        when (arrayList.gender) {
+                        when (censusEntry?.get("gender").toString()) {
                             "Male" -> {
                                 binding.genderRadioGroupMale.isChecked = true
                             }
@@ -474,26 +557,26 @@ class UpdateDetails2Activity : AppCompatActivity() {
                         }
 
                         binding.etFathersName.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.fathersName)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("fathersName").toString())
 
                         binding.spinnerReligion.setSelection(
                             resources.getStringArray(R.array.religion_array)
                                 .indexOfFirst { element ->
-                                    element.equals(arrayList.religion)
+                                    element.equals(censusEntry?.get("religion").toString())
                                 }, true
                         )
 
                         binding.spinnerCaste.setSelection(
                             resources.getStringArray(R.array.castes_array)
                                 .indexOfFirst { element ->
-                                    element.equals(arrayList.caste)
+                                    element.equals(censusEntry?.get("caste").toString())
                                 }, true
                         )
 
-                        if (arrayList.literacyStatus == "Literate") {
+                        if (censusEntry?.get("literacyStatus").toString() == "Literate") {
                             binding.etLastClassStudied.text =
                                 Editable.Factory.getInstance()
-                                    .newEditable(arrayList.lastClassStudied)
+                                    .newEditable(censusEntry?.get("lastClassStudied").toString())
                             binding.literacyStatusRadioGroupLiterate.isChecked = true
                         } else {
                             binding.literacyStatusRadioGroupIlliterate.isChecked = true
@@ -502,43 +585,43 @@ class UpdateDetails2Activity : AppCompatActivity() {
                         binding.spinnerMaritalStatus.setSelection(
                             resources.getStringArray(R.array.marital_status_array)
                                 .indexOfFirst { element ->
-                                    element.equals(arrayList.maritalStatus)
+                                    element.equals(censusEntry?.get("maritalStatus").toString())
                                 }, true
                         )
-                        if (arrayList.maritalStatus != "Unmarried") {
+                        if (censusEntry?.get("maritalStatus").toString() != "Unmarried") {
                             binding.etAgeAtMarriage.text =
-                                Editable.Factory.getInstance().newEditable(arrayList.ageAtMarriage)
+                                Editable.Factory.getInstance().newEditable(censusEntry?.get("ageAtMarriage").toString())
                         }
                         binding.etMotherTongue.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.motherTongue)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("motherTongue").toString())
                         binding.etOtherLanguages.text =
                             Editable.Factory.getInstance()
-                                .newEditable(arrayList.otherLanguagesKnown)
+                                .newEditable(censusEntry?.get("otherLanguagesKnown").toString())
 
                         //dob pending
                         binding.tvDatePicker.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.dateOfBirth)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("dateOfBirth").toString())
 
                         binding.etAge.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.age)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("age").toString())
                         binding.etOccupation.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.occupation)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("occupation").toString())
                         binding.etAddress.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.address)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("address").toString())
                         binding.etDistrict.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.district)
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("district").toString())
                         binding.spinnerState.setSelection(
                             resources.getStringArray(R.array.states_array)
                                 .indexOfFirst { element ->
-                                    element.equals(arrayList.state)
+                                    element.equals(censusEntry?.get("state").toString())
                                 }, true
                         )
                         binding.etBirthmark.text =
-                            Editable.Factory.getInstance().newEditable(arrayList.birthmark)
-                        if (arrayList.disability == "Yes") {
+                            Editable.Factory.getInstance().newEditable(censusEntry?.get("birthmark").toString())
+                        if (censusEntry?.get("disability").toString() == "Yes") {
                             binding.etTypeOfDisability.text =
                                 Editable.Factory.getInstance()
-                                    .newEditable(arrayList.typeOfDisability)
+                                    .newEditable(censusEntry?.get("typeOfDisability").toString())
                             binding.disabilityRadioGroupYes.isChecked = true
                         } else {
                             binding.disabilityRadioGroupNo.isChecked = true
@@ -608,6 +691,21 @@ class UpdateDetails2Activity : AppCompatActivity() {
                 binding.etTypeOfDisability.error = "Specify the type of disability"
                 return false
             }
+        }
+        relationshipWithHead = if(selectedButtonHeadOfHouseholdText=="Yes"){
+            binding.etRelationshipWithHead.text.toString()
+        } else{
+            null
+        }
+        lastClassStudied= if(selectedButtonLiteracyStatus == "Literate"){
+            binding.etLastClassStudied.text.toString()
+        } else{
+            null
+        }
+        ageAtMarriage= if(selectedItemMaritalStatus!= "Unmarried"){
+            binding.etAgeAtMarriage.text.toString()
+        } else{
+            null
         }
         return true
     }

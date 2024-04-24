@@ -320,67 +320,6 @@
 
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/linearLayoutAadharDetails"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/rectangular_border"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/linearLayoutGovtOfIndia"
-            app:layout_constraintTop_toBottomOf="@id/linearLayoutAdultPopulation"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintHorizontal_chainStyle="spread_inside">
-
-            <ImageView
-                android:layout_width="150dp"
-                android:layout_height="100dp"
-                android:src="@drawable/aadhar"
-                android:layout_gravity="center"
-                android:paddingTop="10sp"/>
-
-            <TextView
-                android:layout_width="150dp"
-                android:layout_height="40dp"
-                android:text="Aadhar Details"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:textColor="@color/black"
-                android:layout_gravity="center"
-                android:paddingStart="30sp"/>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/linearLayoutGovtOfIndia"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/rectangular_border"
-            app:layout_constraintStart_toEndOf="@id/linearLayoutAadharDetails"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/linearLayoutLiteracyRate"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintHorizontal_chainStyle="spread_inside">
-
-            <ImageView
-                android:layout_width="150dp"
-                android:layout_height="100dp"
-                android:src="@drawable/govt_of_india"
-                android:layout_gravity="center"
-                android:paddingTop="10sp"/>
-
-            <TextView
-                android:layout_width="150dp"
-                android:layout_height="40dp"
-                android:textColor="@color/black"
-                android:text="Govt. of India"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_gravity="center"
-                android:paddingStart="30sp"/>
-
-        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/linearLayoutAdultPopulation"
@@ -438,6 +377,130 @@
                 android:textColor="@color/black"
                 android:text="Literacy Rates"
                 android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_gravity="center"
+                android:paddingStart="30sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/linearLayoutAadharDetails"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/rectangular_border"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/linearLayoutGovtOfIndia"
+            app:layout_constraintTop_toBottomOf="@id/linearLayoutAdultPopulation"
+            app:layout_constraintBottom_toTopOf="@id/linearLayoutNewEntryChild"
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
+
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:src="@drawable/aadhar"
+                android:layout_gravity="center"
+                android:paddingTop="10sp"/>
+
+            <TextView
+                android:layout_width="150dp"
+                android:layout_height="40dp"
+                android:text="Aadhar Details"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"
+                android:layout_gravity="center"
+                android:paddingStart="30sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/linearLayoutGovtOfIndia"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/rectangular_border"
+            app:layout_constraintStart_toEndOf="@id/linearLayoutAadharDetails"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/linearLayoutLiteracyRate"
+            app:layout_constraintBottom_toTopOf="@id/linearLayoutPopulationDetailsChild"
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
+
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:src="@drawable/govt_of_india"
+                android:layout_gravity="center"
+                android:paddingTop="10sp"/>
+
+            <TextView
+                android:layout_width="150dp"
+                android:layout_height="40dp"
+                android:textColor="@color/black"
+                android:text="Govt. of India"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_gravity="center"
+                android:paddingStart="30sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/linearLayoutNewEntryChild"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/rectangular_border"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/linearLayoutPopulationDetailsChild"
+            app:layout_constraintTop_toBottomOf="@id/linearLayoutAadharDetails"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
+
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:src="@drawable/child"
+                android:layout_gravity="center"
+                android:paddingTop="10sp"/>
+
+            <TextView
+                android:layout_width="150dp"
+                android:layout_height="40dp"
+                android:text="New Entry(Child)"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"
+                android:layout_gravity="center"
+                android:paddingStart="30sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/linearLayoutPopulationDetailsChild"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/rectangular_border"
+            app:layout_constraintStart_toEndOf="@id/linearLayoutAadharDetails"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/linearLayoutGovtOfIndia"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
+
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:src="@drawable/pop_details_child"
+                android:layout_gravity="center"
+                android:paddingTop="10sp"/>
+
+            <TextView
+                android:layout_width="150dp"
+                android:layout_height="40dp"
+                android:textColor="@color/black"
+                android:text="Population Details(Child)"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:layout_gravity="center"
                 android:paddingStart="30sp"/>

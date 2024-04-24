@@ -1,6 +1,9 @@
 package com.example.bhartiye_jangannah.modals
 
 data class CensusEntry(
+
+    var userId : String ?= null,
+
     var id : String ?= null,
 
     var name: String ?= null,

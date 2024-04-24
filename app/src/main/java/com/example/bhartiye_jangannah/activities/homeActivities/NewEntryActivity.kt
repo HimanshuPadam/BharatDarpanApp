@@ -1,5 +1,6 @@
 package com.example.bhartiye_jangannah.activities.homeActivities
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Intent
@@ -22,16 +23,32 @@ import com.example.bhartiye_jangannah.activities.HomePageActivity
 import com.example.bhartiye_jangannah.databinding.ActivityNewEntryBinding
 import com.example.bhartiye_jangannah.databinding.SubmitLayoutBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class NewEntryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityNewEntryBinding
     private lateinit var dbRef: DatabaseReference
+    private lateinit var auth: FirebaseAuth
 
+    var userId: String ?= null
 
+    companion object {
+        var id = 0
+    }
+//    private var id = 0
+    var age: Int ?= 0
+
+    private var arrayList = CensusEntry()
     private var aadharCardList= arrayListOf<EditText>()
     private var aadharNumber: String= ""
     private var selectedButtonHeadOfHouseholdText: String ?= null
@@ -49,6 +66,7 @@ class NewEntryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityNewEntryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        auth= Firebase.auth
         //Head of household radio group
         binding.headRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
             val selectedButtonHeadOfHousehold = findViewById<RadioButton>(checkedId)
@@ -256,16 +274,39 @@ class NewEntryActivity : AppCompatActivity() {
 
         //date of birth date picker
         binding.constraintLayoutDatePicker.setOnClickListener {
+//            val currentDate = Calendar.getInstance()
+//            val dialog = DatePickerDialog(this)
+//            dialog.setOnDateSetListener { view, year, month, dayOfMonth ->
+//                val simpleDateFormat = SimpleDateFormat("dd MMM, yyyy")
+//                val selectedDate = Calendar.getInstance()
+//                selectedDate.set(Calendar.YEAR, year)
+//                selectedDate.set(Calendar.MONTH, month)
+//                selectedDate.set(Calendar.DATE, dayOfMonth)
+//                //stringDate has the date of birth of the person
+//                stringDate = simpleDateFormat.format(selectedDate.time)
+//                binding.tvDatePicker.text = stringDate
+//            }
+//            dialog.show()
+            val currentDate = Calendar.getInstance()
+
             val dialog = DatePickerDialog(this)
             dialog.setOnDateSetListener { view, year, month, dayOfMonth ->
-                val simpleDateFormat = SimpleDateFormat("dd MMM, yyyy")
-                val calendar = Calendar.getInstance()
-                calendar.set(Calendar.YEAR, year)
-                calendar.set(Calendar.MONTH, month)
-                calendar.set(Calendar.DATE, dayOfMonth)
-                //stringDate has the date of birth of the person
-                stringDate = simpleDateFormat.format(calendar.time)
+                val selectedDate = Calendar.getInstance()
+                selectedDate.set(year, month, dayOfMonth)
+
+                age = currentDate.get(Calendar.YEAR) - selectedDate.get(Calendar.YEAR)
+
+                if (currentDate.get(Calendar.DAY_OF_YEAR) < selectedDate.get(Calendar.DAY_OF_YEAR)) {
+                    age = age!! - 1
+                }
+
+                // Now 'age' variable holds the calculated age
+                stringDate = SimpleDateFormat("dd MMM, yyyy", Locale.getDefault()).format(selectedDate.time)
                 binding.tvDatePicker.text = stringDate
+                binding.etAge.text= Editable.Factory.getInstance().newEditable(age.toString())
+
+                // Display or use the calculated age
+                println("Age: $age")
             }
             dialog.show()
         }
@@ -340,61 +381,173 @@ class NewEntryActivity : AppCompatActivity() {
                 }
             }
             if (isValid()){
-                Toast.makeText(this, "Button clicked", Toast.LENGTH_SHORT).show()
-                val id = dbRef.push().key!!
 
-                val entries= CensusEntry(
-                    id= id,
-                    name = binding.etName.text.toString(),
-                    headOfFamily = "$selectedButtonHeadOfHouseholdText",
-                    fathersName = binding.etFathersName.text.toString(),
-                    relationshipWithHead = binding.etRelationshipWithHead.text.toString(),
-                    aadharNo = readAadhar(),
-                    gender = "$selectedButtonGenderText",
-                    religion = "$selectedItemReligion",
-                    caste = "$selectedItemCaste",
-                    literacyStatus = "$selectedButtonLiteracyStatus",
-                    lastClassStudied = binding.etLastClassStudied.text.toString(),
-                    maritalStatus = "$selectedItemMaritalStatus",
-                    ageAtMarriage = binding.etAgeAtMarriage.text.toString(),
-                    motherTongue = binding.etMotherTongue.text.toString(),
-                    otherLanguagesKnown = binding.etOtherLanguages.text.toString(),
-                    dateOfBirth = "$stringDate",
-                    age = binding.etAge.text.toString(),
-                    occupation = binding.etOccupation.text.toString(),
-                    address = binding.etAddress.text.toString(),
-                    district = binding.etDistrict.text.toString(),
-                    state = "$selectedItemState",
-                    birthmark = binding.etBirthmark.text.toString(),
-                    disability = "$selectedButtonDisabilityText",
-                    typeOfDisability = binding.etTypeOfDisability.text.toString(),
-                    )
+                id++
 
-                dbRef.child(id).setValue(entries).addOnCompleteListener {
+                userId = FirebaseAuth.getInstance().currentUser?.uid
 
-                    var dialog= Dialog(this)
-                    var dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
-                    dialog.setContentView(dialogBinding.root)
-                    dialog.setCancelable(false)
-                    dialogBinding.btnGotoHome.setOnClickListener {
-                        var intent = Intent(this, HomePageActivity::class.java)
-                        startActivity(intent)
-                        this.finish()
-                        dialog.dismiss()
-                    }
-                    dialog.show()
+                Toast.makeText(this, userId, Toast.LENGTH_SHORT)
+                    .show()
+                dbRef.child(readAadhar())
+                    .addListenerForSingleValueEvent(object : ValueEventListener {
+                        override fun onDataChange(snapshot: DataSnapshot) {
+                            if(snapshot.exists()) {
+                                var dialog = AlertDialog.Builder(this@NewEntryActivity)
+                                dialog.setTitle("Already Exists")
+                                dialog.setMessage("Aadhar Number already Exists!!\nDo you want to update this entry?")
+                                dialog.setCancelable(false)
+                                dialog.setPositiveButton("Yes"){
+                                    _,_->
+                                    val entries = CensusEntry(
+                                        userId = userId,
+                                        id = id.toString(),
+                                        name = binding.etName.text.toString(),
+                                        headOfFamily = "$selectedButtonHeadOfHouseholdText",
+                                        fathersName = binding.etFathersName.text.toString(),
+                                        relationshipWithHead = binding.etRelationshipWithHead.text.toString(),
+                                        aadharNo = readAadhar(),
+                                        gender = "$selectedButtonGenderText",
+                                        religion = "$selectedItemReligion",
+                                        caste = "$selectedItemCaste",
+                                        literacyStatus = "$selectedButtonLiteracyStatus",
+                                        lastClassStudied = binding.etLastClassStudied.text.toString(),
+                                        maritalStatus = "$selectedItemMaritalStatus",
+                                        ageAtMarriage = binding.etAgeAtMarriage.text.toString(),
+                                        motherTongue = binding.etMotherTongue.text.toString(),
+                                        otherLanguagesKnown = binding.etOtherLanguages.text.toString(),
+                                        dateOfBirth = "$stringDate",
+                                        age = binding.etAge.text.toString(),
+                                        occupation = binding.etOccupation.text.toString(),
+                                        address = binding.etAddress.text.toString(),
+                                        district = binding.etDistrict.text.toString(),
+                                        state = "$selectedItemState",
+                                        birthmark = binding.etBirthmark.text.toString(),
+                                        disability = "$selectedButtonDisabilityText",
+                                        typeOfDisability = binding.etTypeOfDisability.text.toString(),
+                                    )
+                                    dbRef.child(readAadhar()).setValue(entries).addOnCompleteListener {
+
+                                        val dialog = Dialog(this@NewEntryActivity)
+                                        val dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
+                                        dialogBinding.tvSubmit.text = "Updated successfully"
+                                        dialog.setContentView(dialogBinding.root)
+                                        dialog.setCancelable(false)
+                                        dialogBinding.btnGotoHome.setOnClickListener {
+                                            val intent = Intent(this@NewEntryActivity, HomePageActivity::class.java)
+                                            startActivity(intent)
+                                            this@NewEntryActivity.finish()
+                                            dialog.dismiss()
+                                        }
+                                        dialog.show()
+                                    }
+                                        .addOnFailureListener { err ->
+                                            Toast.makeText(this@NewEntryActivity, "Error: ${err.message}", Toast.LENGTH_SHORT)
+                                                .show()
+                                        }
+                                }
+                                dialog.setNegativeButton("No"){_, _->
+                                }
+                                dialog.show()
+                            }
+                            else{
+                                val entries = CensusEntry(
+                                    userId= userId,
+                                    id = id.toString(),
+                                    name = binding.etName.text.toString(),
+                                    headOfFamily = "$selectedButtonHeadOfHouseholdText",
+                                    fathersName = binding.etFathersName.text.toString(),
+                                    relationshipWithHead = binding.etRelationshipWithHead.text.toString(),
+                                    aadharNo = readAadhar(),
+                                    gender = "$selectedButtonGenderText",
+                                    religion = "$selectedItemReligion",
+                                    caste = "$selectedItemCaste",
+                                    literacyStatus = "$selectedButtonLiteracyStatus",
+                                    lastClassStudied = binding.etLastClassStudied.text.toString(),
+                                    maritalStatus = "$selectedItemMaritalStatus",
+                                    ageAtMarriage = binding.etAgeAtMarriage.text.toString(),
+                                    motherTongue = binding.etMotherTongue.text.toString(),
+                                    otherLanguagesKnown = binding.etOtherLanguages.text.toString(),
+                                    dateOfBirth = "$stringDate",
+                                    age = binding.etAge.text.toString(),
+                                    occupation = binding.etOccupation.text.toString(),
+                                    address = binding.etAddress.text.toString(),
+                                    district = binding.etDistrict.text.toString(),
+                                    state = "$selectedItemState",
+                                    birthmark = binding.etBirthmark.text.toString(),
+                                    disability = "$selectedButtonDisabilityText",
+                                    typeOfDisability = binding.etTypeOfDisability.text.toString(),
+                                )
+                                userId= FirebaseAuth.getInstance().currentUser?.uid
+                                dbRef.child(readAadhar()).setValue(entries).addOnCompleteListener {
+
+                                    val dialog = Dialog(this@NewEntryActivity)
+                                    val dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
+                                    dialog.setContentView(dialogBinding.root)
+                                    dialog.setCancelable(false)
+                                    dialogBinding.btnGotoHome.setOnClickListener {
+                                        val intent = Intent(this@NewEntryActivity, HomePageActivity::class.java)
+                                        startActivity(intent)
+                                        this@NewEntryActivity.finish()
+                                        dialog.dismiss()
+                                    }
+                                    dialog.show()
+                                }
+                                    .addOnFailureListener { err ->
+                                        Toast.makeText(this@NewEntryActivity, "Error: ${err.message}", Toast.LENGTH_SHORT)
+                                            .show()
+                                    }
+
+                            }
+                        }
+
+                        override fun onCancelled(error: DatabaseError) {
+                            Toast.makeText(
+                                this@NewEntryActivity,
+                                "Error occurred: ${error.toException()}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    })
+                if(arrayList == null) {
+
+                    println("After functionnnnn")
                 }
-                    .addOnFailureListener {err->
-                        Toast.makeText(this, "Error: ${err.message}", Toast.LENGTH_SHORT)
-                            .show()
-                    }
+                     else{
+
+                    Toast.makeText(this, "Already exists", Toast.LENGTH_SHORT).show()
+                }
             }
             else{
 //                 Toast.makeText(this, "Fill the details first", Toast.LENGTH_SHORT).show()
             }
         }
-
     }
+
+    private fun aadharExists() {
+        dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
+        dbRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if(snapshot.exists()){
+                    for(entrySnap in snapshot.children){
+                        val entry = entrySnap.getValue(CensusEntry::class.java)
+                        if(entry!=null) {
+                            if(entry.aadharNo == readAadhar()){
+                                println()
+                                arrayList=entry
+                                println(arrayList)
+                            }
+                        }
+                    }
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                TODO("Not yet implemented")
+            }
+
+        })
+    }
+
     private fun readAadhar(): String {
         val aadharNumber = StringBuilder()
         for (editText in aadharCardList) {

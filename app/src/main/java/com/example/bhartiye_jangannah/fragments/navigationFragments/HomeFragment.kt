@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import com.example.bhartiye_jangannah.activities.homeActivities.AadharDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.AdultPopulationActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.CasteWiseDetailsActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.ChildPopulationDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.DeleteEntryActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.DisabilityListActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.GovtOfIndiaActivity
@@ -16,6 +17,7 @@ import com.example.bhartiye_jangannah.activities.homeActivities.IntroductionActi
 import com.example.bhartiye_jangannah.activities.homeActivities.LiteracyRateActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.MaritalStatusActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.NewEntryActivity
+import com.example.bhartiye_jangannah.activities.homeActivities.NewEntryChild
 import com.example.bhartiye_jangannah.activities.homeActivities.PopulationDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.ReligionWiseDetailsActivity
 import com.example.bhartiye_jangannah.activities.homeActivities.SexRatioActivity
@@ -112,6 +114,14 @@ class HomeFragment : Fragment() {
         }
         fragmentHomeBinding.linearLayoutGovtOfIndia.setOnClickListener {
             var intent = Intent(requireActivity(), GovtOfIndiaActivity::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutNewEntryChild.setOnClickListener {
+            var intent = Intent(requireActivity(), NewEntryChild::class.java)
+            startActivity(intent)
+        }
+        fragmentHomeBinding.linearLayoutPopulationDetailsChild.setOnClickListener {
+            var intent = Intent(requireActivity(), ChildPopulationDetailsActivity::class.java)
             startActivity(intent)
         }
     }

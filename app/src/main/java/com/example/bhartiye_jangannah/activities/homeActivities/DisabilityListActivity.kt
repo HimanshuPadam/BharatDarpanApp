@@ -49,15 +49,14 @@ class DisabilityListActivity : AppCompatActivity() {
         binding.recyclerView.visibility= View.VISIBLE
 
         dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
-        val query : Query = dbRef.orderByChild("age").startAt("18")
+        val query : Query = dbRef.orderByChild("disability").equalTo("Yes")
         query.addValueEventListener(object: ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 arrayList.clear()
                 if(snapshot.exists()){
                     for(entrySnap in snapshot.children){
                         val entry = entrySnap.getValue(CensusEntry::class.java)
-                        var currentAge= entry!!.disability
-                        if(currentAge!! == "Yes") {
+                        if (entry != null) {
                             arrayList.add(entry)
                         }
                         println(arrayList)

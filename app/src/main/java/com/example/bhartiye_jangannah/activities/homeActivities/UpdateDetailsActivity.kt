@@ -67,7 +67,7 @@ class UpdateDetailsActivity : AppCompatActivity() {
 
         binding.btnUpdate.setOnClickListener {
             var intent= Intent(this, UpdateDetails2Activity::class.java)
-            intent.putExtra("aadharNo","${readAadhar()}")
+            intent.putExtra("aadharNo", readAadhar())
             startActivity(intent)
             this.finish()
         }

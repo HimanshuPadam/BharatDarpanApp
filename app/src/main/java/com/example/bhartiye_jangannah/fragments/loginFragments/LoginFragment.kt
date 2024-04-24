@@ -1,7 +1,9 @@
 package com.example.bhartiye_jangannah.fragments.loginFragments
 
+import android.content.ContentValues.TAG
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +13,10 @@ import androidx.navigation.fragment.findNavController
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.HomePageActivity
 import com.example.bhartiye_jangannah.databinding.FragmentLoginBinding
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 
@@ -30,6 +36,7 @@ class LoginFragment : Fragment() {
     private var param2: String? = null
     lateinit var loginBinding: FragmentLoginBinding
     private lateinit var dbRef: DatabaseReference
+    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,15 +58,9 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
+        auth= Firebase.auth
         loginBinding.tvForgot.setOnClickListener {
-            if(loginBinding.etUsername.text.toString().isNullOrEmpty()){
-                loginBinding.etUsername.error= "Enter username before continuing"
-            }
-            else {
-                val bundle = Bundle()
-                bundle.putString("username", loginBinding.etUsername.text.toString())
-                findNavController().navigate(R.id.forgotFirstFragment, bundle)
-            }
+                findNavController().navigate(R.id.forgotFirstFragment)
         }
         loginBinding.btnLogin.setOnClickListener {
             if(loginBinding.etUsername.text.toString().isNullOrEmpty()){
@@ -69,22 +70,35 @@ class LoginFragment : Fragment() {
                 loginBinding.etPassword.error="Please Enter your password"
             }
             else{
-                var username= loginBinding.etUsername.text.toString()
+                var email= loginBinding.etUsername.text.toString()
                 var password = loginBinding.etPassword.text.toString()
-                if(username=="user"&&password=="1234"){
-                    var intent= Intent(requireActivity(), HomePageActivity::class.java)
-                    startActivity(intent)
-                    requireActivity().finish()
-                }
-                else{
-                    Toast.makeText(
-                        requireContext(),
-                        "Invalid Username or password",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+//                if(username=="user"&&password=="1234"){
+                auth.signInWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(requireActivity()) { task ->
+                        if (task.isSuccessful) {
+                            // Sign in success, update UI with the signed-in user's information
+                            val user = auth.currentUser
+                            updateUI(user)
+                        } else {
+                            // If sign in fails, display a message to the user.
+                            Log.w(TAG, "signInWithEmail:failure", task.exception)
+                            Toast.makeText(
+                                requireActivity(),
+                                "Authentication failed.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+//                            updateUI(null)
+                        }
+                    }
+
             }
             }
+    }
+
+    private fun updateUI(user: FirebaseUser?) {
+        var intent= Intent(requireActivity(), HomePageActivity::class.java)
+        startActivity(intent)
+        requireActivity().finish()
     }
 
     companion object {

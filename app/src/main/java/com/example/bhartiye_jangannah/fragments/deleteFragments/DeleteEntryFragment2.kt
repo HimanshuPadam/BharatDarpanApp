@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.HomePageActivity
@@ -76,21 +77,25 @@ class DeleteEntryFragment2 : Fragment() {
                 dialog.setCancelable(false)
                 dialog.setPositiveButton("Yes") {_,_->
 
-                    var dialog2 = Dialog(requireActivity())
-                    var dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
-                    dialogBinding.tvSubmit.text = "Deleted successfully"
-                    dialog2.setContentView(dialogBinding.root)
-                    dialog2.setCancelable(false)
-                    dialogBinding.btnGotoHome.setOnClickListener {
-                        var intent = Intent(requireActivity(), HomePageActivity::class.java)
-                        startActivity(intent)
-                        requireActivity().finish()
-                        dialog2.dismiss()
-                    }
-                    dialog2.show()
+                    dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
+                    dbRef.child(aadharNoMilGya!!).removeValue()
+                        .addOnSuccessListener {
+                            var dialog2 = Dialog(requireActivity())
+                            var dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
+                            dialogBinding.tvSubmit.text = "Deleted successfully"
+                            dialog2.setContentView(dialogBinding.root)
+                            dialog2.setCancelable(false)
+                            dialogBinding.btnGotoHome.setOnClickListener {
+                                var intent = Intent(requireActivity(), HomePageActivity::class.java)
+                                startActivity(intent)
+                                requireActivity().finish()
+                                dialog2.dismiss()
+                            }
+                            dialog2.show()
+                        }
                 }
                 dialog.setNegativeButton("No") { _, _ ->
-
+                    Toast.makeText(requireActivity(),"Okayy", Toast.LENGTH_SHORT).show()
                 }
                 dialog.show()
             }

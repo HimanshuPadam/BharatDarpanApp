@@ -23,7 +23,7 @@
         android:layout_below="@id/profileImage"
         android:layout_centerHorizontal="true"
         android:paddingTop="10dp"
-        android:text="Username"
+        android:text="Himanshu Padam"
         android:textColor="@color/black"
         android:textSize="30sp"
         android:textStyle="bold"
@@ -36,7 +36,7 @@
         android:layout_below="@id/username"
         android:layout_centerHorizontal="true"
         android:paddingTop="4dp"
-        android:text="name@gmail.com"
+        android:text="himanshupadam808@gmail.com"
         android:textColor="@color/gray"
         android:textSize="20sp"
         />
@@ -60,25 +60,25 @@
     <Button
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/btnContactUs"
+        android:id="@+id/btnLogOut"
         android:layout_marginTop="30sp"
         android:layout_below="@id/btnEditProfile"
         android:layout_centerHorizontal="true"
-        android:text="Contact Us"
+        android:text="Log Out"
         android:textSize="20sp"
         />
 
-    <ImageButton
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="10sp"
-        android:layout_marginBottom="10sp"
-        android:src="@drawable/logout"
-        android:scaleType="centerCrop"
-        android:id="@+id/igLogout"
-        android:contentDescription="Logout"
-        />
+<!--    <ImageButton-->
+<!--        android:layout_width="100dp"-->
+<!--        android:layout_height="100dp"-->
+<!--        android:layout_alignParentBottom="true"-->
+<!--        android:layout_alignParentEnd="true"-->
+<!--        android:layout_marginEnd="10sp"-->
+<!--        android:layout_marginBottom="10sp"-->
+<!--        android:src="@drawable/logout"-->
+<!--        android:scaleType="centerCrop"-->
+<!--        android:id="@+id/igLogout"-->
+<!--        android:contentDescription="Logout"-->
+<!--        />-->
 
 </RelativeLayout>

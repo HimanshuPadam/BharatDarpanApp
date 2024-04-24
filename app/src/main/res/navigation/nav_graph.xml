@@ -21,11 +21,6 @@
         tools:layout="@layout/fragment_forgot_first">
         <action
             android:id="@+id/action_forgotFirstFragment_to_forgotSecondFragment"
-            app:destination="@id/forgotSecondFragment" />
+            app:destination="@id/loginFragment" />
     </fragment>
-    <fragment
-        android:id="@+id/forgotSecondFragment"
-        android:name="com.example.bhartiye_jangannah.fragments.loginFragments.ForgotSecondFragment"
-        android:label="fragment_forgot_second"
-        tools:layout="@layout/fragment_forgot_second" />
 </navigation>
