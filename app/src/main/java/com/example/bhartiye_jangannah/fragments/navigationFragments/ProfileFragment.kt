@@ -9,8 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import com.example.bhartiye_jangannah.EditProfilePage
-import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.EditProfileActivity
 import com.example.bhartiye_jangannah.activities.MainActivity
 import com.example.bhartiye_jangannah.databinding.FragmentProfileBinding

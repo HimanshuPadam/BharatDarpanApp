@@ -3,7 +3,11 @@ package com.example.bhartiye_jangannah.activities.homeActivities
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.Dialog
+import android.app.ProgressDialog
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Paint
+import android.net.Uri
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -24,26 +28,53 @@ import com.example.bhartiye_jangannah.databinding.ActivityNewEntryBinding
 import com.example.bhartiye_jangannah.databinding.SubmitLayoutBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import com.google.firebase.storage.StorageReference
+import com.google.firebase.storage.storage
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class NewEntryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityNewEntryBinding
+    private lateinit var storedVerificationId: String
+
+    private val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+
+        override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+            // Auto verification (optional)
+        }
+
+        override fun onVerificationFailed(e: FirebaseException) {
+            Toast.makeText(this@NewEntryActivity, e.message, Toast.LENGTH_SHORT).show()
+        }
+
+        override fun onCodeSent(verificationId: String, token: PhoneAuthProvider.ForceResendingToken) {
+            storedVerificationId = verificationId
+            Toast.makeText(this@NewEntryActivity, "OTP Sent", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private lateinit var dbRef: DatabaseReference
     private lateinit var auth: FirebaseAuth
+    var fileUri: Uri?= null
+    private lateinit var storageRef: StorageReference
 
     var userId: String ?= null
 
     companion object {
         var id = 0
+        const val PICK_IMAGE_REQUEST = 1
     }
 //    private var id = 0
     var age: Int ?= 0
@@ -66,7 +97,7 @@ class NewEntryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityNewEntryBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        auth= Firebase.auth
+        auth= FirebaseAuth.getInstance()
         //Head of household radio group
         binding.headRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
             val selectedButtonHeadOfHousehold = findViewById<RadioButton>(checkedId)
@@ -304,7 +335,11 @@ class NewEntryActivity : AppCompatActivity() {
                 stringDate = SimpleDateFormat("dd MMM, yyyy", Locale.getDefault()).format(selectedDate.time)
                 binding.tvDatePicker.text = stringDate
                 binding.etAge.text= Editable.Factory.getInstance().newEditable(age.toString())
-
+                binding.etAge.isEnabled= false
+                binding.etAge.isFocusable= false
+                binding.etAge.isCursorVisible= false
+                binding.etAge.keyListener= null
+                binding.etAge.setTextColor(Color.BLACK)
                 // Display or use the calculated age
                 println("Age: $age")
             }
@@ -365,7 +400,45 @@ class NewEntryActivity : AppCompatActivity() {
         }
 
         dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
+        storageRef = Firebase.storage.reference
 
+        binding.btnChoose.setOnClickListener {
+//            val intent = Intent()
+//            intent.type= "image/*"
+//            intent.action=Intent.ACTION_GET_CONTENT
+//            startActivityForResult(
+//                Intent.createChooser(intent,"Choose image"),0
+//            )
+            selectImage()
+        }
+//        binding.btnUpload.setOnClickListener {
+//            if(fileUri != null){
+//                uploadImage()
+//            }
+//            else{
+//                Toast.makeText(applicationContext, "Please select Image to upload",Toast.LENGTH_SHORT).show()
+//            }
+//        }
+
+        binding.tvVerify.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+        binding.tvVerify.setOnClickListener {
+            val phone = binding.etPhoneNo.text.toString()
+            sendOTP(phone)
+
+            binding.layoutOTP.visibility = View.VISIBLE
+            binding.btnVerify.visibility = View.VISIBLE
+            binding.tvVerify.visibility = View.GONE
+        }
+        binding.btnVerify.setOnClickListener{
+            val otp = binding.etOtp.text.toString()
+            verifyOTP(otp)
+
+            binding.layoutOTP.visibility = View.GONE
+            binding.btnVerify.visibility = View.GONE
+            binding.tvVerify.text = "Verified"
+            binding.tvVerify.visibility = View.VISIBLE
+            binding.tvVerify.isClickable = false
+        }
         binding.btnSubmit.setOnClickListener {
             //to get the aadhar number in single variable
             aadharCardList.forEachIndexed { index, editText ->
@@ -381,7 +454,6 @@ class NewEntryActivity : AppCompatActivity() {
                 }
             }
             if (isValid()){
-
                 id++
 
                 userId = FirebaseAuth.getInstance().currentUser?.uid
@@ -398,6 +470,10 @@ class NewEntryActivity : AppCompatActivity() {
                                 dialog.setCancelable(false)
                                 dialog.setPositiveButton("Yes"){
                                     _,_->
+                                    if(fileUri!=null) {
+                                        uploadImage(fileUri!!)
+                                    }
+
                                     val entries = CensusEntry(
                                         userId = userId,
                                         id = id.toString(),
@@ -423,7 +499,8 @@ class NewEntryActivity : AppCompatActivity() {
                                         state = "$selectedItemState",
                                         birthmark = binding.etBirthmark.text.toString(),
                                         disability = "$selectedButtonDisabilityText",
-                                        typeOfDisability = binding.etTypeOfDisability.text.toString(),
+                                        typeOfDisability = binding.etTypeOfDisability.text.toString()
+//                                        imageUrl = fileUri.toString()
                                     )
                                     dbRef.child(readAadhar()).setValue(entries).addOnCompleteListener {
 
@@ -450,6 +527,9 @@ class NewEntryActivity : AppCompatActivity() {
                                 dialog.show()
                             }
                             else{
+                                if(fileUri!=null) {
+                                    uploadImage(fileUri!!)
+                                }
                                 val entries = CensusEntry(
                                     userId= userId,
                                     id = id.toString(),
@@ -476,9 +556,11 @@ class NewEntryActivity : AppCompatActivity() {
                                     birthmark = binding.etBirthmark.text.toString(),
                                     disability = "$selectedButtonDisabilityText",
                                     typeOfDisability = binding.etTypeOfDisability.text.toString(),
+//                                    imageUrl = fileUri.toString()
                                 )
+
                                 userId= FirebaseAuth.getInstance().currentUser?.uid
-                                dbRef.child(readAadhar()).setValue(entries).addOnCompleteListener {
+                                dbRef.child(readAadhar()).setValue(entries).addOnSuccessListener {
 
                                     val dialog = Dialog(this@NewEntryActivity)
                                     val dialogBinding = SubmitLayoutBinding.inflate(layoutInflater)
@@ -499,7 +581,6 @@ class NewEntryActivity : AppCompatActivity() {
 
                             }
                         }
-
                         override fun onCancelled(error: DatabaseError) {
                             Toast.makeText(
                                 this@NewEntryActivity,
@@ -508,20 +589,110 @@ class NewEntryActivity : AppCompatActivity() {
                             ).show()
                         }
                     })
-                if(arrayList == null) {
-
-                    println("After functionnnnn")
-                }
-                     else{
-
-                    Toast.makeText(this, "Already exists", Toast.LENGTH_SHORT).show()
-                }
+//                if(arrayList == null) {
+//                    println("After functionnnnn")
+//                }
+//                     else{
+//                    Toast.makeText(this, "Already exists", Toast.LENGTH_SHORT).show()
+//                }
             }
             else{
 //                 Toast.makeText(this, "Fill the details first", Toast.LENGTH_SHORT).show()
             }
         }
     }
+
+    private fun selectImage() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT)
+        intent.type = "image/*"
+        startActivityForResult(intent, PICK_IMAGE_REQUEST)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null && data.data != null) {
+            fileUri= data.data!!
+            binding.imageView.setImageURI(fileUri)
+            binding.imageView.visibility=View.VISIBLE
+//            uploadImage(fileUri!!)
+        }
+    }
+
+    private fun uploadImage(imageUri: Uri) {
+        val imageRef = storageRef.child("images").child(readAadhar())
+//        val imageRef = storageRef
+            val progressDialog = ProgressDialog(this)
+            progressDialog.setTitle("Uploading Image")
+            progressDialog.setMessage("Processing....")
+            progressDialog.show()
+        imageRef.putFile(imageUri).addOnSuccessListener { taskSnapshot ->
+            Toast.makeText(this, "Image uploaded successfully", Toast.LENGTH_SHORT).show()
+            imageRef.downloadUrl.addOnSuccessListener { uri ->
+//                if (task.isSuccessful) {
+                    val imageUrl = uri.toString()
+                try {
+                    dbRef.child(readAadhar()).child("imageUrl").setValue(imageUrl)
+                        .addOnSuccessListener {
+                            // Image URL stored successfully in database
+                            Toast.makeText(this, "Image stored successfully", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener { exception ->
+                            // Handle database error
+                            Toast.makeText(this, "Failed to store image URL: ${exception.message}", Toast.LENGTH_SHORT).show()
+                        }
+                } catch (e: Exception) {
+                    // Handle serialization error
+                    Toast.makeText(this, "Failed to serialize image URL: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+//                    dbRef.child(readAadhar()).child("imageUrl").setValue(imageUrl).addOnSuccessListener {
+//                        // Image URL stored successfully in database
+//                        Toast.makeText(this, "Image stored successfully", Toast.LENGTH_SHORT).show()
+//                    }
+//                } else {
+//                    Toast.makeText(this, "Image not stored successfully", Toast.LENGTH_SHORT).show()
+//                    // Handle download URL retrieval failure
+//                }
+            }
+            progressDialog.dismiss()
+        }.addOnFailureListener { exception ->
+            Toast.makeText(this, "Failed to upload image: ${exception.message}", Toast.LENGTH_SHORT).show()
+            progressDialog.dismiss()
+        }
+    }
+
+
+//    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+//        super.onActivityResult(requestCode, resultCode, data)
+//        if(requestCode == 0 && resultCode == RESULT_OK && data!= null && data.data!=null){
+//            fileUri= data.data
+//            try{
+//                val bitmap: Bitmap = MediaStore.Images.Media.getBitmap(contentResolver, fileUri)
+//                binding.imageView.setImageBitmap(bitmap)
+//            } catch (e:Exception){
+//                Log.e("Exception", "Error:$e")
+//            }
+//        }
+//    }
+
+//    private fun uploadImage(){
+//        if(fileUri != null){
+//            val progressDialog = ProgressDialog(this)
+//            progressDialog.setTitle("Uploading Image")
+//            progressDialog.setMessage("Processing....")
+//            progressDialog.show()
+//
+//            val ref: StorageReference= FirebaseStorage.getInstance().getReference()
+//                .child(UUID.randomUUID().toString())
+//            ref.putFile(fileUri!!).addOnSuccessListener {
+//                progressDialog.dismiss()
+//                Toast.makeText(applicationContext, "File uploaded successfully",Toast.LENGTH_SHORT).show()
+//            }.addOnFailureListener {
+//                progressDialog.dismiss()
+//                Toast.makeText(applicationContext, "File not uploaded successfully",Toast.LENGTH_SHORT).show()
+//            }
+//        }
+//    }
 
     private fun aadharExists() {
         dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
@@ -612,8 +783,10 @@ class NewEntryActivity : AppCompatActivity() {
             return false
         }
         else if(selectedButtonLiteracyStatus=="Literate"){
-            binding.etLastClassStudied.error="Enter last class studied"
-            return false
+            if(binding.etLastClassStudied.text.isNullOrEmpty()) {
+                binding.etLastClassStudied.error = "Enter last class studied"
+                return false
+            }
         }
         else if(selectedItemMaritalStatus==null){
             Toast.makeText(this,"Select marital status",Toast.LENGTH_SHORT).show()
@@ -674,4 +847,26 @@ class NewEntryActivity : AppCompatActivity() {
 
         return true
     }
+    private fun sendOTP(phone: String) {
+
+        val options = PhoneAuthOptions.newBuilder(auth)
+            .setPhoneNumber("+91$phone")
+            .setTimeout(60L, TimeUnit.SECONDS)
+            .setActivity(this)
+            .setCallbacks(callbacks)
+            .build()
+
+        PhoneAuthProvider.verifyPhoneNumber(options)
+    }
+    private fun verifyOTP(otp: String) {
+        val credential = PhoneAuthProvider.getCredential(storedVerificationId, otp)
+
+        // Just verifying – no login required
+        if (credential.smsCode == otp) {
+            Toast.makeText(this, "OTP Verified Successfully!", Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, "Invalid OTP!", Toast.LENGTH_LONG).show()
+        }
+    }
+
 }

@@ -2,11 +2,12 @@ package com.example.bhartiye_jangannah.activities.homeActivities
 
 import android.app.DatePickerDialog
 import android.app.Dialog
+import android.app.ProgressDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.renderscript.Sampler.Value
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
@@ -31,6 +32,9 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageReference
+import com.squareup.picasso.Picasso
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -39,8 +43,14 @@ class UpdateDetails2Activity : AppCompatActivity() {
     private lateinit var binding: ActivityUpdateDetails2Binding
     private lateinit var dbRef: DatabaseReference
     private lateinit var auth: FirebaseAuth
+    private lateinit var storageRef: StorageReference
+    var censusEntry : Map <String, Any> ?= null
 
+    companion object {
+        private const val PICK_IMAGE_REQUEST = 1
+    }
 
+    var fileUri: Uri?= null
     var age: Int ?= 0
     private var id: String?= null
     private var lastClassStudied: String ?= null
@@ -70,6 +80,7 @@ class UpdateDetails2Activity : AppCompatActivity() {
 
         auth= Firebase.auth
         dbRef= FirebaseDatabase.getInstance().getReference("Census Entry")
+        storageRef = FirebaseStorage.getInstance().reference
         aadharNoMilGya = intent.getStringExtra("aadharNo")
         aadharCardNo= aadharNoMilGya!!.split("")
         getDetailsToBeUpdated()
@@ -399,6 +410,10 @@ class UpdateDetails2Activity : AppCompatActivity() {
             }
         }
 
+        binding.btnChoose.setOnClickListener{
+            selectImage()
+        }
+
         binding.btnUpdate.setOnClickListener {
             //to get the aadhar number in single variable
             aadharCardList.forEachIndexed { index, editText ->
@@ -419,6 +434,15 @@ class UpdateDetails2Activity : AppCompatActivity() {
 
                 var userId = FirebaseAuth.getInstance().currentUser?.uid
 
+                if(stringDate == null){
+                    stringDate = censusEntry?.get("dateOfBirth").toString()
+                }
+                if(fileUri != null) {
+                    uploadImage(fileUri!!)
+                }
+                else{
+                    fileUri = censusEntry?.get("imageUrl") as Uri?
+                }
                 val censusEntry = CensusEntry(
                     userId,
                     id,
@@ -444,7 +468,8 @@ class UpdateDetails2Activity : AppCompatActivity() {
                     selectedItemState,
                     binding.etBirthmark.text.toString(),
                     selectedButtonDisabilityText,
-                    typeOfDisability
+                    typeOfDisability,
+                    fileUri.toString()
                 )
 
                 dbRef.child(readAadhar()).setValue(censusEntry).addOnCompleteListener {
@@ -472,8 +497,67 @@ class UpdateDetails2Activity : AppCompatActivity() {
         }
     }
 
+    private fun uploadImage(imageUri: Uri) {
+        val imageRef = storageRef.child("images").child(readAadhar())
+//        val imageRef = storageRef
+        val progressDialog = ProgressDialog(this)
+        progressDialog.setTitle("Uploading Image")
+        progressDialog.setMessage("Processing....")
+        progressDialog.show()
+        imageRef.putFile(imageUri).addOnSuccessListener { taskSnapshot ->
+            Toast.makeText(this, "Image uploaded successfully", Toast.LENGTH_SHORT).show()
+            imageRef.downloadUrl.addOnSuccessListener { uri ->
+//                if (task.isSuccessful) {
+                val imageUrl = uri.toString()
+                try {
+                    dbRef.child(readAadhar()).child("imageUrl").setValue(imageUrl)
+                        .addOnSuccessListener {
+                            // Image URL stored successfully in database
+                            Toast.makeText(this, "Image stored successfully", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener { exception ->
+                            // Handle database error
+                            Toast.makeText(this, "Failed to store image URL: ${exception.message}", Toast.LENGTH_SHORT).show()
+                        }
+                } catch (e: Exception) {
+                    // Handle serialization error
+                    Toast.makeText(this, "Failed to serialize image URL: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+//                    dbRef.child(readAadhar()).child("imageUrl").setValue(imageUrl).addOnSuccessListener {
+//                        // Image URL stored successfully in database
+//                        Toast.makeText(this, "Image stored successfully", Toast.LENGTH_SHORT).show()
+//                    }
+//                } else {
+//                    Toast.makeText(this, "Image not stored successfully", Toast.LENGTH_SHORT).show()
+//                    // Handle download URL retrieval failure
+//                }
+            }
+            progressDialog.dismiss()
+        }.addOnFailureListener { exception ->
+            Toast.makeText(this, "Failed to upload image: ${exception.message}", Toast.LENGTH_SHORT).show()
+            progressDialog.dismiss()
+        }
+    }
+
+    private fun selectImage() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT)
+        intent.type = "image/*"
+        startActivityForResult(intent, NewEntryActivity.PICK_IMAGE_REQUEST)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == NewEntryActivity.PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null && data.data != null) {
+            fileUri= data.data!!
+            binding.imageView.setImageURI(fileUri)
+            binding.imageView.visibility=View.VISIBLE
+//            uploadImage(fileUri!!)
+        }
+    }
+
     private fun getDetailsToBeUpdated(){
-        var censusEntry : Map <String, Any> ?= null
+//        var censusEntry : Map <String, Any> ?= null
         dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
         dbRef.child(aadharNoMilGya!!).addListenerForSingleValueEvent(object: ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -516,7 +600,6 @@ class UpdateDetails2Activity : AppCompatActivity() {
                             binding.headRadioGroupNo.isChecked = false
                             binding.headRadioGroupYes.isChecked = true
                         }
-
                         binding.etAadharDigit1.text =
                             Editable.Factory.getInstance().newEditable(aadharCardNo[1])
                         binding.etAadharDigit2.text =
@@ -626,6 +709,13 @@ class UpdateDetails2Activity : AppCompatActivity() {
                         } else {
                             binding.disabilityRadioGroupNo.isChecked = true
                         }
+                        val imageRef = storageRef.child("images/$aadharNoMilGya")
+                        imageRef.downloadUrl.addOnSuccessListener { uri ->
+                                Picasso.get().load(uri).into(binding.imageView)
+                        }
+                            .addOnFailureListener {exception ->
+                                Toast.makeText(this@UpdateDetails2Activity, "Error: ${exception.message}", Toast.LENGTH_SHORT).show()
+                            }
                     }
                 }
             }

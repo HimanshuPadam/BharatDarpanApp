@@ -50,5 +50,7 @@ data class CensusEntry(
 
     var disability : String ?= null,
 
-    var typeOfDisability : String ?= null
+    var typeOfDisability : String ?= null,
+
+    var imageUrl: String ?= null
 )

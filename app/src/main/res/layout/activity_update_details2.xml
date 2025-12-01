@@ -981,11 +981,39 @@
         <com.google.android.material.button.MaterialButton
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Update"
-            app:layout_constraintTop_toBottomOf="@id/tvError"
+            android:text="Choose Image"
+            app:cornerRadius="20sp"
+            android:textColor="@color/black"
+            android:textSize="25sp"
+            android:backgroundTint="#FFEA92"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvError"
+            android:id="@+id/btnChoose"
+            />
+
+        <ImageView
+            android:layout_width="150sp"
+            android:layout_height="200sp"
+            android:id="@+id/imageView"
+            android:scaleType="centerInside"
+            android:visibility="visible"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnChoose"
+            />
+
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="300sp"
+            android:layout_height="wrap_content"
+            android:text="SUBMIT"
             app:cornerRadius="5sp"
+            android:textColor="@color/white"
+            android:textSize="25sp"
+            android:backgroundTint="#3762CC"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/imageView"
             android:id="@+id/btnUpdate"
             />
 

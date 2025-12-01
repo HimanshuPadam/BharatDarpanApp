@@ -41,7 +41,6 @@
         app:layout_constraintTop_toTopOf="@id/guide_h_40"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/guide_h_90"
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph"
         android:id="@+id/loginFragment"

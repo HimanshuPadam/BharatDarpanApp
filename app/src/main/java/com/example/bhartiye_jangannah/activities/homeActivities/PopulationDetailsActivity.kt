@@ -1,5 +1,6 @@
 package com.example.bhartiye_jangannah.activities.homeActivities
 
+import android.app.ProgressDialog
 import android.content.Intent
 import android.os.AsyncTask
 import androidx.appcompat.app.AppCompatActivity
@@ -16,12 +17,14 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import com.google.firebase.storage.FirebaseStorage
 
 class PopulationDetailsActivity : AppCompatActivity() {
     private lateinit var entryRecyclerView: RecyclerView
     private var arrayList= arrayListOf<CensusEntry>()
     lateinit var binding: ActivityPopulationDetailsBinding
     private lateinit var dbRef : DatabaseReference
+    private lateinit var progressDialog : ProgressDialog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,16 +35,22 @@ class PopulationDetailsActivity : AppCompatActivity() {
 
         arrayList= arrayListOf<CensusEntry>()
 
+        progressDialog = ProgressDialog(this)
+        progressDialog.setMessage("Loading...")
+        progressDialog.setCancelable(false)
+
         getCensusEntry()
+
     }
 
     private fun getCensusEntry() {
-        binding.tvLoadingData.visibility= View.GONE
+        progressDialog.show()
         binding.recyclerView.visibility= View.VISIBLE
 
         dbRef = FirebaseDatabase.getInstance().getReference("Census Entry")
         dbRef.addValueEventListener(object: ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                progressDialog.dismiss()
                 arrayList.clear()
                 if(snapshot.exists()){
                     for(entrySnap in snapshot.children){
@@ -54,12 +63,11 @@ class PopulationDetailsActivity : AppCompatActivity() {
                     mAdapter.notifyDataSetChanged()
 
                     entryRecyclerView.visibility = View.VISIBLE
-                    binding.tvLoadingData.visibility= View.GONE
                 }
             }
 
             override fun onCancelled(error: DatabaseError) {
-
+                progressDialog.dismiss()
             }
         })
     }

@@ -21,7 +21,6 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.HomePageActivity
-import com.example.bhartiye_jangannah.databinding.ActivityNewEntryBinding
 import com.example.bhartiye_jangannah.databinding.FragmentNewEntryBinding
 import com.example.bhartiye_jangannah.databinding.SubmitLayoutBinding
 import com.example.bhartiye_jangannah.modals.CensusEntry

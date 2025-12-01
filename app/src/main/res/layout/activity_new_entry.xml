@@ -45,7 +45,7 @@
             android:layout_width="100dp"
             android:layout_height="70dp"
             android:elevation="20sp"
-            android:src="@drawable/ic_add"
+            android:src="@drawable/new_entry"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tvCensus"
             app:layout_constraintTop_toTopOf="@id/card"
@@ -284,6 +284,83 @@
             android:id="@+id/tvErrorAadhar"
             />
 
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutPhoneNo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="30sp"
+            android:paddingVertical="5sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvErrorAadhar"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:hint="Phone Number"
+            app:hintTextColor="@color/black"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etPhoneNo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:inputType="textCapWords"
+                />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/tvVerify"
+            android:text="Verify"
+            android:textSize="20sp"
+            android:paddingHorizontal="40sp"
+            android:paddingVertical="5sp"
+            android:clickable="true"
+            app:layout_constraintTop_toTopOf="@id/layoutPhoneNo"
+            app:layout_constraintEnd_toEndOf="@id/layoutPhoneNo"
+            app:layout_constraintBottom_toBottomOf="@id/layoutPhoneNo"
+            android:textColor="#008000"
+            />
+
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/btnVerify"
+            android:text="Verify"
+            android:visibility="gone"
+            android:textSize="20sp"
+            android:paddingHorizontal="40sp"
+            android:paddingVertical="5sp"
+            android:clickable="true"
+            app:layout_constraintTop_toTopOf="@id/layoutPhoneNo"
+            app:layout_constraintEnd_toEndOf="@id/layoutPhoneNo"
+            app:layout_constraintBottom_toBottomOf="@id/layoutPhoneNo"
+            android:textColor="#008000"
+            />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutOTP"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="30sp"
+            android:visibility="gone"
+            android:paddingVertical="5sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/layoutPhoneNo"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:hint="Enter OTP"
+            app:hintTextColor="@color/black"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etOtp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:inputType="textCapWords"
+                />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <RadioGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -292,7 +369,7 @@
             android:paddingVertical="5sp"
             android:layout_marginVertical="5sp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvErrorAadhar"
+            app:layout_constraintTop_toBottomOf="@id/layoutOTP"
             app:layout_constraintEnd_toEndOf="parent"
             android:orientation="horizontal">
 
@@ -980,11 +1057,50 @@
         <com.google.android.material.button.MaterialButton
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Submit"
-            app:layout_constraintTop_toBottomOf="@id/tvError"
+            android:text="Choose Image"
+            app:cornerRadius="20sp"
+            android:textColor="@color/black"
+            android:textSize="25sp"
+            android:backgroundTint="#FFEA92"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvError"
+            android:id="@+id/btnChoose"
+            />
+
+        <ImageView
+            android:layout_width="150sp"
+            android:layout_height="200sp"
+            android:id="@+id/imageView"
+            android:scaleType="centerInside"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnChoose"
+            />
+
+<!--        <Button-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            app:layout_constraintStart_toStartOf="parent"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            app:layout_constraintTop_toBottomOf="@id/tvError"-->
+<!--            android:id="@+id/btnChoose"-->
+<!--            android:text="Choose Image"-->
+<!--            />-->
+
+
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="300sp"
+            android:layout_height="wrap_content"
+            android:text="SUBMIT"
             app:cornerRadius="5sp"
+            android:textColor="@color/white"
+            android:textSize="25sp"
+            android:backgroundTint="#3762CC"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/imageView"
             android:id="@+id/btnSubmit"
             />
 

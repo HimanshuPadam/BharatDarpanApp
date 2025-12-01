@@ -191,4 +191,12 @@
         android:gravity="center_horizontal"
         android:text="Type of disability" />
 
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="80dp"
+        android:layout_height="150dp"
+        android:scaleType="centerInside"
+        android:padding="15dp"
+        />
+
 </LinearLayout>

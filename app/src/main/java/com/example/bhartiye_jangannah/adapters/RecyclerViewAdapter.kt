@@ -3,10 +3,13 @@ package com.example.bhartiye_jangannah.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.modals.CensusEntry
+import com.google.firebase.storage.FirebaseStorage
+import com.squareup.picasso.Picasso
 
 class RecyclerViewAdapter(var arrayList: ArrayList<CensusEntry>):
     RecyclerView.Adapter<RecyclerViewAdapter.ViewHolder>() {
@@ -34,6 +37,7 @@ class RecyclerViewAdapter(var arrayList: ArrayList<CensusEntry>):
         var tvBirthMark = view.findViewById<TextView>(R.id.tvBirthMark)
         var tvDisability = view.findViewById<TextView>(R.id.tvDisability)
         var tvTypeOfDisability = view.findViewById<TextView>(R.id.tvTypeOfDisability)
+        var imageView = view.findViewById<ImageView>(R.id.imageView)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -42,41 +46,10 @@ class RecyclerViewAdapter(var arrayList: ArrayList<CensusEntry>):
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-//        if(position== arrayList.size+1){
-//            holder.tvName.text=""
-//            holder.tvHeadOfFamily.text=""
-//
-//            holder.tvRelationshipWithHead.text = ""
-//            holder.tvRelationshipWithHead.text = ""
-//
-//            holder.tvAadharNo.text=""
-//            holder.tvGender.text=""
-//            holder.tvFathersName.text=""
-//            holder.tvReligion.text=""
-//            holder.tvCaste.text=""
-//            holder.tvLiteracyStatus.text=""
-//
-//            holder.tvLastClassStudied.text = ""
-//            holder.tvMaritalStatus.text=""
-//            holder.tvAgeAtMarriage.text = ""
-//
-//
-//            holder.tvAgeAtMarriage.text = ""
-//            holder.tvMotherTongue.text=""
-//            holder.tvOtherLanguagesKnown.text=""
-//            holder.tvDOB.text=""
-//            holder.tvAge.text=""
-//            holder.tvOccupation.text=""
-//            holder.tvAddress.text=""
-//            holder.tvDistrict.text=""
-//            holder.tvState.text=""
-//            holder.tvBirthMark.text=""
-//            holder.tvDisability.text=""
-//
-//            holder.tvTypeOfDisability.text = ""
-//            holder.tvTypeOfDisability.text = ""
-//        }
-//        else{
+
+//        print("hjgdhjghdhsa"+arrayList[position].imageUrl)
+
+        
             holder.tvName.text=arrayList[position].name
             holder.tvHeadOfFamily.text=arrayList[position].headOfFamily
             if(arrayList[position].headOfFamily=="Yes") {
@@ -120,8 +93,31 @@ class RecyclerViewAdapter(var arrayList: ArrayList<CensusEntry>):
             else{
                 holder.tvTypeOfDisability.text = arrayList[position].typeOfDisability
             }
-//        }
+////        var uri = Uri.parse(arrayList[position].imageUrl)
+//        Picasso.get().load(arrayList[position].imageUrl).into(holder.imageView)
+//        loadImage(arrayList[position].imageUrl, holder.imageView)
+        val imageUrl = arrayList[position].imageUrl
+        if (imageUrl != null) {
+            if (imageUrl.isNotEmpty()) {
+                Picasso.get()
+                    .load(imageUrl)
+                    .into(holder.imageView)
+            }
+        }
+        print(arrayList)
     }
+
+//    private fun loadImage(imageUrl: String?, imageView: ImageView?) {
+//        val storageRef = FirebaseStorage.getInstance().reference
+//        storageRef.child(imageUrl!!).downloadUrl.addOnCompleteListener { task ->
+//            if (task.isSuccessful) {
+//                val downloadUri = task.result
+//                Picasso.get().load(downloadUri).into(imageView)
+//            } else {
+//                // Handle download URL retrieval failure
+//            }
+//        }
+//    }
 
     override fun getItemCount(): Int {
         return arrayList.size

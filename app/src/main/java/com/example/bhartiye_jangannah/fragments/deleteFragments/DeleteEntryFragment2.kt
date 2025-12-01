@@ -3,16 +3,13 @@ package com.example.bhartiye_jangannah.fragments.deleteFragments
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
-import android.os.AsyncTask
 import android.os.Bundle
-import android.text.Editable
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
-import com.example.bhartiye_jangannah.R
 import com.example.bhartiye_jangannah.activities.HomePageActivity
 import com.example.bhartiye_jangannah.databinding.FragmentDeleteEntry2Binding
 import com.example.bhartiye_jangannah.databinding.SubmitLayoutBinding
